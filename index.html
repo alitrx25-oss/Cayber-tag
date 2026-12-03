@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الأمن السيبراني التفاعلية 3D | الجدار الناري والحوادث الأمنية</title>
+    
+    <!-- الخطوط العربية الحديثة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- مكتبة الأيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- مكتبة Three.js للرسومات ثلاثية الأبعاد 3D -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            dark: '#060b19',
+                            card: '#0d152a',
+                            border: '#1e293b',
+                            cyan: '#06b6d4',
+                            emerald: '#10b981',
+                            crimson: '#ef4444',
+                            amber: '#f59e0b',
+                            purple: '#8b5cf6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: #060b19;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        /* خلفية الشبكة السيبرانية */
+        .cyber-grid {
+            background-image: 
+                linear-gradient(to right, rgba(6, 182, 212, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(6, 182, 212, 0.06) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* تأثيرات التوهج */
+        .glow-cyan {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.25);
+        }
+        .glow-emerald {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
+        }
+        .glow-red {
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.25);
+        }
+
+        /* شريط التمرير المخصص */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060b19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #06b6d4;
+        }
+
+        /* حاويات الكانفاس ثلاثية الأبعاد */
+        .canvas-3d-wrapper {
+            position: relative;
+            width: 100%;
+            height: 430px;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #0f1c38 0%, #050914 100%);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            cursor: grab;
+        }
+        .canvas-3d-wrapper:active {
+            cursor: grabbing;
+        }
+        .canvas-3d-wrapper canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(6, 182, 212, 0.4); }
+            50% { border-color: rgba(6, 182, 212, 0.9); }
+        }
+        .animate-border {
+            animation: pulse-border 2.5s infinite;
+        }
+    </style>
+</head>
+<body class="cyber-grid min-h-screen flex flex-col">
+
+    <!-- شريط الإعلانات العاجلة (يتم التحكم به من لوحة الأدمن) -->
+    <div id="global-announcement" class="hidden bg-gradient-to-r from-cyan-900 via-blue-900 to-cyan-900 border-b border-cyan-500/40 text-cyan-100 py-2 px-4 text-center text-sm font-semibold">
+        <i class="fa-solid fa-bullhorn ml-2 text-cyan-400 animate-bounce"></i>
+        <span id="announcement-text"></span>
+    </div>
+
+    <!-- الشريط العلوي للتنقل بين الصفحات الأربع -->
+    <header class="sticky top-0 z-50 bg-[#060b19]/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- الشعار -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchPage(1)">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/30">
+                        <i class="fa-solid fa-shield-halved text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-wide">
+                            أكاديمية <span class="text-cyan-400">الأمن السيبراني</span> 3D
+                        </h1>
+                        <p class="text-xs text-slate-400 hidden sm:block">محاكاة تفاعلية للجدار الناري والاستجابة للحوادث</p>
+                    </div>
+                </div>
+
+                <!-- روابط الصفحات (Desktop) -->
+                <nav class="hidden md:flex items-center gap-2 bg-slate-900/80 p-1.5 rounded-2xl border border-slate-800">
+                    <button onclick="switchPage(1)" id="nav-btn-1" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 bg-cyan-500 text-slate-950 shadow-md">
+                        <i class="fa-solid fa-house"></i>
+                        <span>1. الرئيسية والمنهج</span>
+                    </button>
+                    <button onclick="switchPage(2)" id="nav-btn-2" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800">
+                        <i class="fa-solid fa-fire-flame-curved text-orange-400"></i>
+                        <span>2. الجدار الناري 3D</span>
+                    </button>
+                    <button onclick="switchPage(3)" id="nav-btn-3" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800">
+                        <i class="fa-solid fa-biohazard text-red-400"></i>
+                        <span>3. الحوادث والمراحل الـ 6</span>
+                    </button>
+                    <button onclick="switchPage(4)" id="nav-btn-4" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800">
+                        <i class="fa-solid fa-user-shield text-purple-400"></i>
+                        <span>4. لوحة الأدمن</span>
+                    </button>
+                </nav>
+
+                <!-- زر القائمة للموبايل -->
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-slate-800 text-cyan-400 border border-slate-700">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- القائمة المنسدلة للموبايل -->
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-900 border-b border-slate-800 px-4 pt-2 pb-4 space-y-2">
+            <button onclick="switchPage(1); toggleMobileMenu()" id="mob-btn-1" class="w-full text-right px-4 py-3 rounded-xl font-bold text-sm bg-cyan-500 text-slate-950 flex items-center gap-3">
+                <i class="fa-solid fa-house"></i> 1. الرئيسية والمنهج
+            </button>
+            <button onclick="switchPage(2); toggleMobileMenu()" id="mob-btn-2" class="w-full text-right px-4 py-3 rounded-xl font-bold text-sm text-slate-300 hover:bg-slate-800 flex items-center gap-3">
+                <i class="fa-solid fa-fire-flame-curved text-orange-400"></i> 2. الجدار الناري (محاكاة 3D)
+            </button>
+            <button onclick="switchPage(3); toggleMobileMenu()" id="mob-btn-3" class="w-full text-right px-4 py-3 rounded-xl font-bold text-sm text-slate-300 hover:bg-slate-800 flex items-center gap-3">
+                <i class="fa-solid fa-biohazard text-red-400"></i> 3. الحوادث الأمنية والمراحل الـ 6
+            </button>
+            <button onclick="switchPage(4); toggleMobileMenu()" id="mob-btn-4" class="w-full text-right px-4 py-3 rounded-xl font-bold text-sm text-slate-300 hover:bg-slate-800 flex items-center gap-3">
+                <i class="fa-solid fa-user-shield text-purple-400"></i> 4. لوحة تحكم الأدمن
+            </button>
+        </div>
+    </header>
+
+    <!-- نظام الإشعارات المنبثقة (Toast) بدل alert -->
+    <div id="toast-box" class="fixed bottom-5 left-5 z-50 hidden transform transition-all duration-300">
+        <div class="bg-slate-900 border border-cyan-500/50 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-cyan-400 text-xl"></i>
+            <span id="toast-msg" class="text-sm font-bold"></span>
+        </div>
+    </div>
+
+    <!-- المحتوى الرئيسي للصفحات الأربع -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ========================================================= -->
+        <!-- الصفحة 1: الرئيسية والدرس التفاعلي (Home & Overview)       -->
+        <!-- ========================================================= -->
+        <section id="page-1" class="page-section space-y-10">
+            <!-- البانر الترحيبي -->
+            <div class="relative rounded-3xl bg-gradient-to-br from-slate-900 via-[#0b1630] to-slate-900 border border-cyan-500/30 p-8 sm:p-12 overflow-hidden glow-cyan">
+                <div class="absolute -left-20 -top-20 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl"></div>
+                <div class="absolute -right-20 -bottom-20 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl"></div>
+                
+                <div class="relative z-10 max-w-3xl space-y-5">
+                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs sm:text-sm font-bold">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                        منصة تعليمية متكاملة مدعومة بالمحاكاة ثلاثية الأبعاد 3D
+                    </span>
+                    <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight">
+                        أتقن دفاعات <span class="text-transparent bg-clip-text bg-gradient-to-l from-cyan-400 to-emerald-400">الأمن السيبراني</span> بالشرح العملي والنماذج الحية
+                    </h2>
+                    <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                        مرحباً بك في الدليل التفاعلي الشامل لفهم آلية عمل <strong>الجدار الناري (Firewall)</strong>، وكيفية التعامل مع <strong>الحوادث الأمنية (Security Incidents)</strong>، وتطبيق <strong>المراحل الستة للاستجابة للحوادث (PICERL)</strong> خطوة بخطوة مع نماذج ثلاثية الأبعاد توضح كل مرحلة بصرياً.
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-2">
+                        <button onclick="switchPage(2)" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold shadow-lg shadow-cyan-500/25 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-play"></i>
+                            <span>ابدأ محاكاة الجدار الناري 3D</span>
+                        </button>
+                        <button onclick="switchPage(3)" class="px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold border border-slate-700 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-emerald-400"></i>
+                            <span>استكشف المراحل الستة 3D</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- بطاقات التنقل السريع لأقسام الدرس -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- بطاقة 1 -->
+                <div onclick="switchPage(2)" class="group cursor-pointer bg-cyber-card hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/50 rounded-3xl p-6 transition-all duration-300 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-2xl group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-shield-virus"></i>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-white">1. الجدار الناري (Firewall)</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            تعرف على خط الدفاع الأول للشبكات، أنواعه، وكيفية فحصه لحزم البيانات (Packets) ومنع الهجمات الخارجية في بيئة 3D تفاعلية.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-cyan-400 text-sm font-bold">
+                        <span>انتقل إلى المختبر 3D</span>
+                        <i class="fa-solid fa-arrow-left group-hover:-translate-x-1 transition-transform"></i>
+                    </div>
+                </div>
+
+                <!-- بطاقة 2 -->
+                <div onclick="switchPage(3)" class="group cursor-pointer bg-cyber-card hover:bg-slate-900 border border-slate-800 hover:border-red-500/50 rounded-3xl p-6 transition-all duration-300 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 text-2xl group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-white">2. الحوادث الأمنية (Incidents)</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            ما هو الفرق بين الحدث (Event) والحادث الأمني (Incident)؟ استكشف أشهر أنواع الاختراقات مثل الفدية، التصيد، وحجب الخدمة.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-red-400 text-sm font-bold">
+                        <span>استعراض الحوادث</span>
+                        <i class="fa-solid fa-arrow-left group-hover:-translate-x-1 transition-transform"></i>
+                    </div>
+                </div>
+
+                <!-- بطاقة 3 -->
+                <div onclick="switchPage(3)" class="group cursor-pointer bg-cyber-card hover:bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-3xl p-6 transition-all duration-300 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-arrows-spin"></i>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-white">3. المراحل الستة (PICERL)</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            دورة حياة الاستجابة للحوادث من التحضير والاكتشاف إلى الاحتواء والاستئصال والاستعادة والدروس المستفادة بنماذج 3D لكل مرحلة.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-emerald-400 text-sm font-bold">
+                        <span>تشغيل النماذج الـ 6</span>
+                        <i class="fa-solid fa-arrow-left group-hover:-translate-x-1 transition-transform"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- المفاهيم الأساسية وملاحظات الأدمن المضافة -->
+            <div class="bg-cyber-card border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                    <div>
+                        <h3 class="text-2xl font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-book-open text-cyan-400"></i>
+                            <span>المفاهيم الأساسية في الأمن السيبراني (ثلث الحماية CIA Triad)</span>
+                        </h3>
+                        <p class="text-slate-400 text-sm mt-1">الركائز الثلاث التي يحميها الجدار الناري وفرق الاستجابة للحوادث</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-lg bg-slate-800 text-xs text-slate-300 border border-slate-700">محدث تلقائياً من لوحة الإدارة</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="bg-slate-900/70 p-5 rounded-2xl border border-slate-800">
+                        <div class="text-cyan-400 font-extrabold text-lg mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-lock"></i> السرية (Confidentiality)
+                        </div>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            ضمان عدم وصول أي شخص غير مصرح له إلى البيانات الحساسة، وذلك باستخدام التشفير وصلاحيات الدخول والجدران النارية.
+                        </p>
+                    </div>
+                    <div class="bg-slate-900/70 p-5 rounded-2xl border border-slate-800">
+                        <div class="text-emerald-400 font-extrabold text-lg mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-check-double"></i> السلامة (Integrity)
+                        </div>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            الحفاظ على دقة وصحة البيانات وعدم التلاعب بها أو تعديلها أثناء النقل أو التخزين من قبل المهاجمين.
+                        </p>
+                    </div>
+                    <div class="bg-slate-900/70 p-5 rounded-2xl border border-slate-800">
+                        <div class="text-amber-400 font-extrabold text-lg mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-server"></i> التوافر (Availability)
+                        </div>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            ضمان بقاء الأنظمة والخدمات متاحة وتعمل بكفاءة للمستخدمين الشرعيين في أي وقت، وحمايتها من هجمات حجب الخدمة (DDoS).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- قسم الملاحظات الإضافية التي يضيفها الأدمن -->
+                <div id="custom-lessons-container" class="space-y-4 pt-2">
+                    <!-- يتم حقن البطاقات المضافة من لوحة الأدمن هنا -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- الصفحة 2: الجدار الناري (Firewall) + محاكاة 3D تفاعلية     -->
+        <!-- ========================================================= -->
+        <section id="page-2" class="page-section hidden space-y-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-6">
+                <div>
+                    <span class="text-cyan-400 text-sm font-bold">الوحدة التعليمية الأولى</span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">الجدار الناري (Firewall) ومحاكاة الفحص 3D</h2>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button id="fw-start-btn" onclick="toggleFirewallSimulation()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-base shadow-lg shadow-emerald-500/30 transition-all flex items-center gap-2.5">
+                        <i id="fw-start-icon" class="fa-solid fa-play"></i>
+                        <span id="fw-start-text">بدء العملية</span>
+                    </button>
+                    <button onclick="resetFirewallStats()" class="px-4 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 transition-all" title="إعادة ضبط العدادات">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- منطقة العرض ثلاثي الأبعاد 3D للجدار الناري -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- الكانفاس ثلاثي الأبعاد -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div id="fw-canvas-container" class="canvas-3d-wrapper animate-border">
+                        <!-- شارة توضيحية فوق المشهد -->
+                        <div class="absolute top-4 right-4 z-10 bg-slate-950/80 backdrop-blur-md border border-slate-700/80 px-4 py-2 rounded-xl text-xs space-y-1 pointer-events-none">
+                            <div class="font-bold text-cyan-400"><i class="fa-solid fa-cube ml-1"></i> نموذج 3D تفاعلي (اسحب بالماوس أو الإصبع للتدوير)</div>
+                            <div class="flex items-center gap-3 text-slate-300">
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> حزم آمنة (مسموح)</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span> هجمات خبيثة (محظور)</span>
+                            </div>
+                        </div>
+
+                        <!-- شريط اختيار نوع حركة البيانات -->
+                        <div class="absolute bottom-4 right-4 left-4 z-10 flex flex-wrap items-center justify-between gap-2 bg-slate-950/85 backdrop-blur-md border border-slate-800 p-2.5 rounded-2xl">
+                            <span class="text-xs font-bold text-slate-300 px-2">نوع السيناريو:</span>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="setFirewallMode('mixed')" id="fw-mode-mixed" class="fw-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950">حركة مختلطة (طبيعي + هجمات)</button>
+                                <button onclick="setFirewallMode('ddos')" id="fw-mode-ddos" class="fw-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">هجوم مكثف (DDoS Attack)</button>
+                                <button onclick="setFirewallMode('safe')" id="fw-mode-safe" class="fw-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">بيانات آمنة فقط</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- إحصائيات حية للمحاكاة -->
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="bg-cyber-card border border-slate-800 rounded-2xl p-4 text-center">
+                            <div class="text-xs text-slate-400 font-bold">إجمالي الحزم المفحوصة</div>
+                            <div id="stat-fw-total" class="text-2xl sm:text-3xl font-black text-cyan-400 mt-1">0</div>
+                        </div>
+                        <div class="bg-cyber-card border border-emerald-500/30 rounded-2xl p-4 text-center">
+                            <div class="text-xs text-slate-400 font-bold">حزم آمنة عبرت للسيرفر</div>
+                            <div id="stat-fw-allowed" class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">0</div>
+                        </div>
+                        <div class="bg-cyber-card border border-red-500/30 rounded-2xl p-4 text-center">
+                            <div class="text-xs text-slate-400 font-bold">هجمات تم صدها وتدميرها</div>
+                            <div id="stat-fw-blocked" class="text-2xl sm:text-3xl font-black text-red-400 mt-1">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- سجل الفحص المباشر (Live Firewall Logs) -->
+                <div class="bg-cyber-card border border-slate-800 rounded-3xl p-5 flex flex-col h-[535px]">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+                        <h3 class="font-extrabold text-white text-base flex items-center gap-2">
+                            <i class="fa-solid fa-terminal text-cyan-400"></i>
+                            <span>سجل فحص الحزم المباشر</span>
+                        </h3>
+                        <span id="fw-status-badge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 text-xs font-bold">متوقف</span>
+                    </div>
+                    <div id="fw-logs" class="flex-grow overflow-y-auto space-y-2 text-xs font-mono pr-1">
+                        <div class="text-slate-500 text-center py-10">
+                            اضغط على زر <strong class="text-emerald-400">"بدء العملية"</strong> لمشاهدة تدفق البيانات ثلاثي الأبعاد وفحص الجدار الناري لها في الوقت الفعلي...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الشرح النظري المفصل للجدار الناري -->
+            <div class="bg-cyber-card border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
+                <h3 class="text-2xl font-extrabold text-white border-b border-slate-800 pb-4">
+                    <i class="fa-solid fa-graduation-cap text-cyan-400 ml-2"></i>
+                    الشرح التفصيلي: ما هو الجدار الناري وكيف يعمل؟
+                </h3>
+                <p class="text-slate-300 leading-relaxed">
+                    <strong>الجدار الناري (Firewall)</strong> هو نظام أمان للشبكات (قد يكون برنامجاً Software أو جهازاً مادياً Hardware) يراقب ويتحكم في حركة مرور البيانات الواردة والصادرة بناءً على مجموعة محددة مسبقاً من القواعد الأمنية (Security Rules). يعمل الجدار الناري كحاجز بين الشبكة الداخلية الموثوقة (مثل شبكة شركتك أو منزلك) والشبكات الخارجية غير الموثوقة (مثل الإنترنت).
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 pt-2">
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-2">
+                        <span class="px-2.5 py-1 rounded-md bg-cyan-500/10 text-cyan-400 text-xs font-bold">النوع الأول</span>
+                        <h4 class="font-extrabold text-white text-base">تصفية الحزم (Packet Filtering)</h4>
+                        <p class="text-slate-400 text-xs leading-relaxed">
+                            يفحص كل حزمة بيانات بشكل مستقل بناءً على عنوان IP المصدر والوجهة، ورقم المنفذ (Port)، والبروتوكول (TCP/UDP) دون النظر لسياق الاتصال.
+                        </p>
+                    </div>
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-2">
+                        <span class="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-400 text-xs font-bold">النوع الثاني</span>
+                        <h4 class="font-extrabold text-white text-base">الفحص الديناميكي (Stateful Inspection)</h4>
+                        <p class="text-slate-400 text-xs leading-relaxed">
+                            يتتبع حالة الاتصالات النشطة في جدول خاص (State Table)، ويسمح فقط للحزم التي تنتمي لاتصال شرعي تم تأسيسه مسبقاً.
+                        </p>
+                    </div>
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-2">
+                        <span class="px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-400 text-xs font-bold">النوع الثالث</span>
+                        <h4 class="font-extrabold text-white text-base">الجدار الناري الوسيط (Proxy Firewall)</h4>
+                        <p class="text-slate-400 text-xs leading-relaxed">
+                            يعمل كوسيط كامل بين المستخدم والإنترنت على مستوى التطبيقات (Application Layer)، مما يخفي عنوان الشبكة الداخلية تماماً.
+                        </p>
+                    </div>
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-2">
+                        <span class="px-2.5 py-1 rounded-md bg-purple-500/10 text-purple-400 text-xs font-bold">النوع الرابع</span>
+                        <h4 class="font-extrabold text-white text-base">الجيل القادم (NGFW)</h4>
+                        <p class="text-slate-400 text-xs leading-relaxed">
+                            يدمج الجدار الناري التقليدي مع الفحص العميق للحزم (DPI)، ونظام منع التطفل (IPS)، والذكاء الاصطناعي لاكتشاف البرمجيات الخبيثة.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- الصفحة 3: الحوادث الأمنية والمراحل الستة + نماذج 3D       -->
+        <!-- ========================================================= -->
+        <section id="page-3" class="page-section hidden space-y-10">
+            
+            <!-- القسم الأول: الحوادث الأمنية -->
+            <div class="space-y-6">
+                <div class="border-b border-slate-800 pb-5">
+                    <span class="text-red-400 text-sm font-bold">الوحدة التعليمية الثانية</span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">الحوادث الأمنية (Security Incidents)</h2>
+                    <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-4xl">
+                        <strong>الحادث الأمني (Security Incident)</strong> هو أي حدث يهدد سرية أو سلامة أو توافر أنظمة المعلومات أو البيانات، أو ينتهك السياسات الأمنية للمؤسسة. إليك أبرز أنواع الحوادث الأمنية:
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="bg-cyber-card border border-slate-800 hover:border-red-500/40 rounded-2xl p-5 space-y-2 transition-all">
+                        <div class="w-10 h-10 rounded-xl bg-red-500/10 text-red-400 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-virus-covid"></i>
+                        </div>
+                        <h4 class="font-extrabold text-white text-sm">برامج الفدية (Ransomware)</h4>
+                        <p class="text-slate-400 text-xs leading-relaxed">تشفير ملفات المؤسسة بالكامل وطلب فدية مالية مقابل فك التشفير.</p>
+                    </div>
+                    <div class="bg-cyber-card border border-slate-800 hover:border-amber-500/40 rounded-2xl p-5 space-y-2 transition-all">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-fish-fins"></i>
+                        </div>
+                        <h4 class="font-extrabold text-white text-sm">التصيد الاحتيالي (Phishing)</h4>
+                        <p class="text-slate-400 text-xs leading-relaxed">رسائل مزيفة تخدع الموظفين لسرقة كلمات المرور أو زرع برمجيات خبيثة.</p>
+                    </div>
+                    <div class="bg-cyber-card border border-slate-800 hover:border-purple-500/40 rounded-2xl p-5 space-y-2 transition-all">
+                        <div class="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-network-wired"></i>
+                        </div>
+                        <h4 class="font-extrabold text-white text-sm">حجب الخدمة (DDoS)</h4>
+                        <p class="text-slate-400 text-xs leading-relaxed">إغراق السيرفرات بملايين الطلبات الوهمية لتعطيل الخدمة عن المستخدمين.</p>
+                    </div>
+                    <div class="bg-cyber-card border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-5 space-y-2 transition-all">
+                        <div class="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-user-secret"></i>
+                        </div>
+                        <h4 class="font-extrabold text-white text-sm">التهديد الداخلي (Insider Threat)</h4>
+                        <p class="text-slate-400 text-xs leading-relaxed">تسريب بيانات أو تخريب متعمد أو غير متعمد من داخل المؤسسة.</p>
+                    </div>
+                    <div class="bg-cyber-card border border-slate-800 hover:border-emerald-500/40 rounded-2xl p-5 space-y-2 transition-all">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-database"></i>
+                        </div>
+                        <h4 class="font-extrabold text-white text-sm">تسريب البيانات (Data Breach)</h4>
+                        <p class="text-slate-400 text-xs leading-relaxed">استخراج غير مصرح به لقواعد بيانات العملاء أو الأسرار التجارية.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- القسم الثاني: المراحل الستة للاستجابة للحوادث + نماذج 3D لكل مرحلة -->
+            <div class="bg-cyber-card border border-cyan-500/30 rounded-3xl p-6 sm:p-8 space-y-6 glow-cyan">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+                    <div>
+                        <span class="text-emerald-400 text-sm font-bold">نموذج الاستجابة القياسي (PICERL)</span>
+                        <h3 class="text-2xl sm:text-3xl font-black text-white mt-1">المراحل الستة للاستجابة للحوادث بنماذج 3D</h3>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button id="ir-auto-btn" onclick="startIncidentAutoSequence()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-cyan-500/25 transition-all flex items-center gap-2">
+                            <i id="ir-auto-icon" class="fa-solid fa-play"></i>
+                            <span id="ir-auto-text">بدء العملية (تشغيل المراحل الـ 6 تلقائياً)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- أزرار اختيار المرحلة (1 إلى 6) -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                    <button onclick="selectIRStage(1)" id="stage-tab-1" class="ir-tab p-3 rounded-2xl border text-right transition-all bg-cyan-500/20 border-cyan-400 text-white">
+                        <div class="text-xs font-bold text-cyan-400">المرحلة 1</div>
+                        <div class="font-extrabold text-sm mt-0.5">التحضير</div>
+                    </button>
+                    <button onclick="selectIRStage(2)" id="stage-tab-2" class="ir-tab p-3 rounded-2xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-600 text-right transition-all">
+                        <div class="text-xs font-bold text-slate-400">المرحلة 2</div>
+                        <div class="font-extrabold text-sm mt-0.5">التحديد والاكتشاف</div>
+                    </button>
+                    <button onclick="selectIRStage(3)" id="stage-tab-3" class="ir-tab p-3 rounded-2xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-600 text-right transition-all">
+                        <div class="text-xs font-bold text-slate-400">المرحلة 3</div>
+                        <div class="font-extrabold text-sm mt-0.5">الاحتواء</div>
+                    </button>
+                    <button onclick="selectIRStage(4)" id="stage-tab-4" class="ir-tab p-3 rounded-2xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-600 text-right transition-all">
+                        <div class="text-xs font-bold text-slate-400">المرحلة 4</div>
+                        <div class="font-extrabold text-sm mt-0.5">الاستئصال</div>
+                    </button>
+                    <button onclick="selectIRStage(5)" id="stage-tab-5" class="ir-tab p-3 rounded-2xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-600 text-right transition-all">
+                        <div class="text-xs font-bold text-slate-400">المرحلة 5</div>
+                        <div class="font-extrabold text-sm mt-0.5">الاستعادة</div>
+                    </button>
+                    <button onclick="selectIRStage(6)" id="stage-tab-6" class="ir-tab p-3 rounded-2xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-600 text-right transition-all">
+                        <div class="text-xs font-bold text-slate-400">المرحلة 6</div>
+                        <div class="font-extrabold text-sm mt-0.5">الدروس المستفادة</div>
+                    </button>
+                </div>
+
+                <!-- منطقة العرض ثلاثي الأبعاد + شرح المرحلة المختارة -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- مشهد 3D للمرحلة -->
+                    <div class="lg:col-span-7">
+                        <div id="ir-canvas-container" class="canvas-3d-wrapper">
+                            <div class="absolute top-4 right-4 z-10 bg-slate-950/85 backdrop-blur-md border border-slate-700 px-4 py-2 rounded-xl pointer-events-none">
+                                <span id="ir-3d-badge" class="text-xs font-extrabold text-cyan-400">نموذج 3D: المرحلة 1 - التحضير وبناء الدرع</span>
+                            </div>
+                            <div class="absolute bottom-3 left-4 z-10 text-[11px] text-slate-400 bg-slate-950/70 px-3 py-1 rounded-lg pointer-events-none">
+                                <i class="fa-solid fa-hand-pointer ml-1"></i> اسحب لتدوير النموذج 360 درجة
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- بطاقة الشرح التفصيلي للمرحلة النشطة -->
+                    <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span id="ir-step-number" class="px-3.5 py-1 rounded-full bg-cyan-500/20 text-cyan-400 text-xs font-black">المرحلة 1 من 6</span>
+                            <span id="ir-step-en" class="text-xs font-mono text-slate-400 uppercase tracking-wider">Preparation</span>
+                        </div>
+                        <h4 id="ir-step-title" class="text-2xl font-black text-white">1. التحضير (Preparation)</h4>
+                        <p id="ir-step-desc" class="text-slate-300 text-sm leading-relaxed">
+                            تجهيز فريق الاستجابة للحوادث (CSIRT)، وضع السياسات الأمنية، تثبيت أدوات المراقبة والجدران النارية، وإجراء نسخ احتياطية دورية وتدريب الموظفين قبل وقوع أي هجوم.
+                        </p>
+                        
+                        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-2">
+                            <div class="text-xs font-extrabold text-emerald-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-cube"></i> ماذا يوضح النموذج 3D الآن؟
+                            </div>
+                            <p id="ir-step-3d-explain" class="text-xs text-slate-300 leading-relaxed">
+                                يظهر السيرفر المركزي محاطاً بحلقات حماية زرقاء دوارة وأبراج مراقبة نشطة، مما يمثل جاهزية البنية التحتية قبل حدوث أي اختراق.
+                            </p>
+                        </div>
+
+                        <div class="pt-2 flex items-center justify-between gap-3">
+                            <button onclick="prevIRStage()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-all">
+                                <i class="fa-solid fa-arrow-right ml-1"></i> المرحلة السابقة
+                            </button>
+                            <button onclick="nextIRStage()" class="flex-1 py-2.5 px-4 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition-all">
+                                المرحلة التالية <i class="fa-solid fa-arrow-left mr-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- الصفحة 4: لوحة تحكم الأدمن (Admin Dashboard)             -->
+        <!-- ========================================================= -->
+        <section id="page-4" class="page-section hidden">
+            
+            <!-- شاشة تسجيل دخول الأدمن -->
+            <div id="admin-login-view" class="max-w-md mx-auto my-8 bg-cyber-card border border-purple-500/40 rounded-3xl p-8 shadow-2xl space-y-6">
+                <div class="text-center space-y-2">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 text-3xl">
+                        <i class="fa-solid fa-user-lock"></i>
+                    </div>
+                    <h2 class="text-2xl font-black text-white">بوابة دخول الأدمن</h2>
+                    <p class="text-slate-400 text-xs">هذه المنطقة مخصصة لمدير النظام فقط. يرجى إدخال رمز الدخول وكلمة السر.</p>
+                </div>
+
+                <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">رمز الدخول (Access Code)</label>
+                        <div class="relative">
+                            <input type="text" id="admin-code-input" required placeholder="أدخل رمز الدخول..." class="w-full bg-slate-950 border border-slate-700 focus:border-purple-500 rounded-xl px-4 py-3 text-white text-sm outline-none transition-all text-left" dir="ltr">
+                            <i class="fa-solid fa-key absolute right-3.5 top-3.5 text-slate-500"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">كلمة السر (Password)</label>
+                        <div class="relative">
+                            <input type="password" id="admin-pass-input" required placeholder="أدخل كلمة السر..." class="w-full bg-slate-950 border border-slate-700 focus:border-purple-500 rounded-xl px-4 py-3 text-white text-sm outline-none transition-all text-left" dir="ltr">
+                            <i class="fa-solid fa-lock absolute right-3.5 top-3.5 text-slate-500"></i>
+                        </div>
+                    </div>
+
+                    <div id="admin-login-error" class="hidden bg-red-500/10 border border-red-500/40 text-red-400 text-xs font-bold p-3 rounded-xl text-center">
+                        <i class="fa-solid fa-circle-xmark ml-1"></i> رمز الدخول أو كلمة السر غير صحيحة!
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-sm shadow-lg shadow-purple-500/25 transition-all">
+                        تسجيل الدخول للوحة التحكم
+                    </button>
+                </form>
+            </div>
+
+            <!-- لوحة تحكم الأدمن بعد تسجيل الدخول بنجاح -->
+            <div id="admin-dashboard-view" class="hidden space-y-8">
+                <!-- رأس لوحة التحكم -->
+                <div class="flex flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-purple-950/60 via-slate-900 to-slate-900 border border-purple-500/30 rounded-3xl p-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-purple-300 text-2xl">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-2xl font-black text-white">أهلاً بك يا أدمن (علوه)</h2>
+                                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">متصل الآن</span>
+                            </div>
+                            <p class="text-slate-400 text-xs mt-1">تحكم كامل في محتوى المنصة، إعدادات المحاكاة 3D، والإعلانات العاجلة.</p>
+                        </div>
+                    </div>
+                    <button onclick="handleAdminLogout()" class="px-5 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-bold transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>تسجيل الخروج</span>
+                    </button>
+                </div>
+
+                <!-- إحصائيات المنصة -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                    <div class="bg-cyber-card border border-slate-800 rounded-2xl p-5">
+                        <div class="text-xs text-slate-400 font-bold">مرات تشغيل محاكاة الجدار الناري</div>
+                        <div id="admin-stat-fw-runs" class="text-3xl font-black text-cyan-400 mt-1">0</div>
+                    </div>
+                    <div class="bg-cyber-card border border-slate-800 rounded-2xl p-5">
+                        <div class="text-xs text-slate-400 font-bold">مرات تشغيل نماذج المراحل الـ 6</div>
+                        <div id="admin-stat-ir-runs" class="text-3xl font-black text-emerald-400 mt-1">0</div>
+                    </div>
+                    <div class="bg-cyber-card border border-slate-800 rounded-2xl p-5">
+                        <div class="text-xs text-slate-400 font-bold">عدد الشروحات المضافة من الأدمن</div>
+                        <div id="admin-stat-notes" class="text-3xl font-black text-purple-400 mt-1">0</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- إدارة الإعلانات العاجلة وإعدادات السرعة -->
+                    <div class="bg-cyber-card border border-slate-800 rounded-3xl p-6 space-y-6">
+                        <h3 class="text-lg font-extrabold text-white border-b border-slate-800 pb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-purple-400"></i>
+                            <span>إعدادات المنصة والتنبيهات العامة</span>
+                        </h3>
+
+                        <!-- نشر إعلان أعلى الموقع -->
+                        <div class="space-y-3">
+                            <label class="block text-xs font-bold text-slate-300">شريط التنبيه العلوي للطلاب (يظهر في كل الصفحات):</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="admin-announcement-input" placeholder="اكتب تنبيهاً أو ملاحظة هامة للطلاب..." class="flex-grow bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white text-xs outline-none focus:border-cyan-500">
+                                <button onclick="saveAnnouncement()" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">نشر</button>
+                                <button onclick="clearAnnouncement()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">إخفاء</button>
+                            </div>
+                        </div>
+
+                        <!-- التحكم في سرعة الحزم في محاكاة 3D -->
+                        <div class="space-y-2 pt-2">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span class="text-slate-300">سرعة تدفق البيانات في محاكاة الجدار الناري 3D:</span>
+                                <span id="speed-label" class="text-cyan-400">متوسطة (1.0x)</span>
+                            </div>
+                            <input type="range" id="admin-speed-slider" min="0.5" max="2.5" step="0.25" value="1" oninput="updateSimSpeed(this.value)" class="w-full accent-purple-500 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- إضافة شرح أو مصطلح جديد للصفحة الرئيسية -->
+                    <div class="bg-cyber-card border border-slate-800 rounded-3xl p-6 space-y-4">
+                        <h3 class="text-lg font-extrabold text-white border-b border-slate-800 pb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-plus-circle text-emerald-400"></i>
+                            <span>إضافة فقرة تعليمية جديدة للدرس</span>
+                        </h3>
+                        <form onsubmit="addCustomLesson(event)" class="space-y-3">
+                            <input type="text" id="lesson-title-input" required placeholder="عنوان الفقرة (مثال: أهمية التحديثات الأمنية Patch Management)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white text-xs outline-none focus:border-emerald-500">
+                            <textarea id="lesson-body-input" rows="3" required placeholder="اكتب الشرح التفصيلي هنا ليظهر مباشرة في الصفحة الرئيسية..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white text-xs outline-none focus:border-emerald-500"></textarea>
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition-all">
+                                إضافة وحفظ في الموقع
+                            </button>
+                        </form>
+
+                        <!-- قائمة الفقرات المضافة -->
+                        <div id="admin-lessons-list" class="space-y-2 max-h-40 overflow-y-auto pt-2">
+                            <!-- يتم عرض العناصر المضافة هنا مع زر حذف -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- التذييل (Footer) -->
+    <footer class="bg-[#040812] border-t border-slate-800/80 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-cyan-400"></i>
+                <span>منصة الأمن السيبراني التفاعلية 3D — الجدار الناري والحوادث الأمنية والمراحل الستة</span>
+            </div>
+            <div class="font-bold text-slate-300">
+                حقوق علوه | جميع الحقوق محفوظة &copy; 2026
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- السكربت البرمجي الكامل: التنقل، الأدمن، ومشاهد Three.js 3D -->
+    <!-- ========================================================= -->
+    <script>
+        // ==========================================
+        // 1. إدارة الحالة العامة والتخزين المحلي
+        // ==========================================
+        const ADMIN_CODE = "0852";
+        const ADMIN_PASS = "2580";
+
+        let appState = {
+            currentPage: 1,
+            isAdminLoggedIn: sessionStorage.getItem('alwa_admin_logged') === 'true',
+            fwRuns: parseInt(localStorage.getItem('alwa_fw_runs') || '0'),
+            irRuns: parseInt(localStorage.getItem('alwa_ir_runs') || '0'),
+            simSpeed: parseFloat(localStorage.getItem('alwa_sim_speed') || '1.0'),
+            announcement: localStorage.getItem('alwa_announcement') || '',
+            customLessons: JSON.parse(localStorage.getItem('alwa_custom_lessons') || '[]')
+        };
+
+        // عرض الإشعارات الأنيقة
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const icon = document.getElementById('toast-icon');
+            const text = document.getElementById('toast-msg');
+
+            text.textContent = msg;
+            if (type === 'success') {
+                icon.className = 'fa-solid fa-circle-check text-emerald-400 text-xl';
+            } else if (type === 'error') {
+                icon.className = 'fa-solid fa-triangle-exclamation text-red-400 text-xl';
+            } else {
+                icon.className = 'fa-solid fa-circle-info text-cyan-400 text-xl';
+            }
+
+            box.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3200);
+        }
+
+        // التنقل بين الصفحات الأربع
+        function switchPage(pageNum) {
+            appState.currentPage = pageNum;
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`page-${pageNum}`).classList.remove('hidden');
+
+            // تحديث أزرار التنقل العلوية
+            for (let i = 1; i <= 4; i++) {
+                const btn = document.getElementById(`nav-btn-${i}`);
+                const mobBtn = document.getElementById(`mob-btn-${i}`);
+                if (i === pageNum) {
+                    btn.className = 'nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 bg-cyan-500 text-slate-950 shadow-md';
+                    mobBtn.className = 'w-full text-right px-4 py-3 rounded-xl font-bold text-sm bg-cyan-500 text-slate-950 flex items-center gap-3';
+                } else {
+                    btn.className = 'nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800';
+                    mobBtn.className = 'w-full text-right px-4 py-3 rounded-xl font-bold text-sm text-slate-300 hover:bg-slate-800 flex items-center gap-3';
+                }
+            }
+
+            // تهيئة أو تحديث أبعاد مشاهد 3D عند فتح الصفحة الخاصة بها
+            if (pageNum === 2) {
+                initFirewall3D();
+                resizeFirewall3D();
+            } else if (pageNum === 3) {
+                initIR3D();
+                resizeIR3D();
+            } else if (pageNum === 4) {
+                updateAdminUI();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // ==========================================
+        // 2. منطق لوحة تحكم الأدمن (Admin System)
+        // ==========================================
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const code = document.getElementById('admin-code-input').value.trim();
+            const pass = document.getElementById('admin-pass-input').value.trim();
+            const errBox = document.getElementById('admin-login-error');
+
+            if (code === ADMIN_CODE && pass === ADMIN_PASS) {
+                appState.isAdminLoggedIn = true;
+                sessionStorage.setItem('alwa_admin_logged', 'true');
+                errBox.classList.add('hidden');
+                updateAdminUI();
+                showToast('مرحباً بك يا علوه! تم تسجيل الدخول كأدمن بنجاح.', 'success');
+            } else {
+                errBox.classList.remove('hidden');
+                showToast('بيانات الدخول غير صحيحة!', 'error');
+            }
+        }
+
+        function handleAdminLogout() {
+            appState.isAdminLoggedIn = false;
+            sessionStorage.removeItem('alwa_admin_logged');
+            document.getElementById('admin-code-input').value = '';
+            document.getElementById('admin-pass-input').value = '';
+            updateAdminUI();
+            showToast('تم تسجيل الخروج من لوحة الأدمن.', 'info');
+        }
+
+        function updateAdminUI() {
+            const loginView = document.getElementById('admin-login-view');
+            const dashView = document.getElementById('admin-dashboard-view');
+
+            if (appState.isAdminLoggedIn) {
+                loginView.classList.add('hidden');
+                dashView.classList.remove('hidden');
+                document.getElementById('admin-stat-fw-runs').textContent = appState.fwRuns;
+                document.getElementById('admin-stat-ir-runs').textContent = appState.irRuns;
+                document.getElementById('admin-stat-notes').textContent = appState.customLessons.length;
+                document.getElementById('admin-announcement-input').value = appState.announcement;
+                document.getElementById('admin-speed-slider').value = appState.simSpeed;
+                document.getElementById('speed-label').textContent = `${appState.simSpeed}x`;
+                renderAdminLessonsList();
+            } else {
+                loginView.classList.remove('hidden');
+                dashView.classList.add('hidden');
+            }
+        }
+
+        function saveAnnouncement() {
+            const val = document.getElementById('admin-announcement-input').value.trim();
+            appState.announcement = val;
+            localStorage.setItem('alwa_announcement', val);
+            applyAnnouncementBanner();
+            showToast('تم تحديث الإعلان العام في الموقع!', 'success');
+        }
+
+        function clearAnnouncement() {
+            appState.announcement = '';
+            localStorage.removeItem('alwa_announcement');
+            document.getElementById('admin-announcement-input').value = '';
+            applyAnnouncementBanner();
+            showToast('تم إخفاء شريط الإعلان.', 'info');
+        }
+
+        function applyAnnouncementBanner() {
+            const banner = document.getElementById('global-announcement');
+            const txt = document.getElementById('announcement-text');
+            if (appState.announcement) {
+                txt.textContent = appState.announcement;
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function updateSimSpeed(val) {
+            appState.simSpeed = parseFloat(val);
+            localStorage.setItem('alwa_sim_speed', val);
+            document.getElementById('speed-label').textContent = `${val}x`;
+        }
+
+        function addCustomLesson(e) {
+            e.preventDefault();
+            const title = document.getElementById('lesson-title-input').value.trim();
+            const body = document.getElementById('lesson-body-input').value.trim();
+            if (!title || !body) return;
+
+            appState.customLessons.unshift({
+                id: Date.now(),
+                title,
+                body,
+                date: new Date().toLocaleDateString('ar-EG')
+            });
+            localStorage.setItem('alwa_custom_lessons', JSON.stringify(appState.customLessons));
+            document.getElementById('lesson-title-input').value = '';
+            document.getElementById('lesson-body-input').value = '';
+            renderCustomLessonsOnHome();
+            updateAdminUI();
+            showToast('تمت إضافة الفقرة التعليمية بنجاح!', 'success');
+        }
+
+        function deleteCustomLesson(id) {
+            appState.customLessons = appState.customLessons.filter(item => item.id !== id);
+            localStorage.setItem('alwa_custom_lessons', JSON.stringify(appState.customLessons));
+            renderCustomLessonsOnHome();
+            updateAdminUI();
+            showToast('تم حذف الفقرة.', 'info');
+        }
+
+        function renderAdminLessonsList() {
+            const list = document.getElementById('admin-lessons-list');
+            if (appState.customLessons.length === 0) {
+                list.innerHTML = '<div class="text-xs text-slate-500 text-center py-2">لا توجد فقرات مضافة حالياً.</div>';
+                return;
+            }
+            list.innerHTML = appState.customLessons.map(item => `
+                <div class="flex items-center justify-between bg-slate-950 border border-slate-800 px-3.5 py-2.5 rounded-xl text-xs">
+                    <span class="font-bold text-slate-200 truncate max-w-[75%]">${item.title}</span>
+                    <button onclick="deleteCustomLesson(${item.id})" class="text-red-400 hover:text-red-300 font-bold">
+                        <i class="fa-solid fa-trash"></i> حذف
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderCustomLessonsOnHome() {
+            const container = document.getElementById('custom-lessons-container');
+            if (appState.customLessons.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+            container.innerHTML = `
+                <div class="border-t border-slate-800 pt-5 space-y-3">
+                    <h4 class="text-sm font-extrabold text-purple-400 flex items-center gap-2">
+                        <i class="fa-solid fa-star"></i> إضافات وملاحظات الأدمن (علوه):
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${appState.customLessons.map(item => `
+                            <div class="bg-purple-950/20 border border-purple-500/30 rounded-2xl p-4 space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <h5 class="font-extrabold text-white text-sm">${item.title}</h5>
+                                    <span class="text-[10px] text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded-md">${item.date}</span>
+                                </div>
+                                <p class="text-slate-300 text-xs leading-relaxed">${item.body}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 3. محاكاة الجدار الناري 3D (Three.js)
+        // ==========================================
+        let fwScene, fwCamera, fwRenderer, fwInitialized = false;
+        let fwRunning = false;
+        let fwMode = 'mixed'; // mixed, ddos, safe
+        let fwPackets = [];
+        let fwExplosions = [];
+        let fwShieldMesh, fwServerCore, fwInternetGlobe;
+        let fwStats = { total: 0, allowed: 0, blocked: 0 };
+        let fwSpawnTimer = 0;
+
+        // متغيرات التحكم بالماوس/اللمس للكاميرا
+        let fwCamAngle = { theta: 0, phi: 0.25 };
+        let fwIsDragging = false, fwPrevMouse = { x: 0, y: 0 };
+
+        function initFirewall3D() {
+            if (fwInitialized || typeof THREE === 'undefined') return;
+            const container = document.getElementById('fw-canvas-container');
+            if (!container) return;
+
+            fwScene = new THREE.Scene();
+            fwCamera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            fwCamera.position.set(0, 4.5, 14);
+            fwCamera.lookAt(0, 0, 0);
+
+            fwRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            fwRenderer.setSize(container.clientWidth, container.clientHeight);
+            fwRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(fwRenderer.domElement);
+
+            // إضاءة المشهد
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            fwScene.add(ambientLight);
+            const pointLight = new THREE.PointLight(0x06b6d4, 1.5, 30);
+            pointLight.position.set(0, 6, 6);
+            fwScene.add(pointLight);
+
+            // شبكة أرضية 3D
+            const gridHelper = new THREE.GridHelper(24, 24, 0x06b6d4, 0x1e293b);
+            gridHelper.position.y = -2.2;
+            fwScene.add(gridHelper);
+
+            // 1. مجسم الإنترنت (على اليمين في المشهد: x = 6.5)
+            const globeGeo = new THREE.IcosahedronGeometry(1.4, 1);
+            const globeMat = new THREE.MeshBasicMaterial({ color: 0x3b82f6, wireframe: true });
+            fwInternetGlobe = new THREE.Mesh(globeGeo, globeMat);
+            fwInternetGlobe.position.set(6.5, 0, 0);
+            fwScene.add(fwInternetGlobe);
+
+            // 2. مجسم الجدار الناري 3D (في المنتصف: x = 0)
+            const shieldGeo = new THREE.BoxGeometry(0.45, 4.2, 5.2);
+            const shieldMat = new THREE.MeshPhongMaterial({
+                color: 0x06b6d4,
+                emissive: 0x0891b2,
+                emissiveIntensity: 0.4,
+                transparent: true,
+                opacity: 0.45
+            });
+            fwShieldMesh = new THREE.Mesh(shieldGeo, shieldMat);
+            fwShieldMesh.position.set(0, 0, 0);
+
+            // إطار متوهج للجدار الناري
+            const edges = new THREE.EdgesGeometry(shieldGeo);
+            const lineMat = new THREE.LineBasicMaterial({ color: 0x22d3ee });
+            const wireframe = new THREE.LineSegments(edges, lineMat);
+            fwShieldMesh.add(wireframe);
+            fwScene.add(fwShieldMesh);
+
+            // 3. مجسم السيرفر الداخلي المحمي (على اليسار: x = -6.5)
+            const serverGroup = new THREE.Group();
+            const srvGeo = new THREE.CylinderGeometry(1.1, 1.1, 2.8, 16);
+            const srvMat = new THREE.MeshPhongMaterial({ color: 0x10b981, emissive: 0x047857, emissiveIntensity: 0.35 });
+            fwServerCore = new THREE.Mesh(srvGeo, srvMat);
+            serverGroup.add(fwServerCore);
+
+            const ringGeo = new THREE.TorusGeometry(1.6, 0.06, 16, 48);
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
+            const srvRing = new THREE.Mesh(ringGeo, ringMat);
+            srvRing.rotation.x = Math.PI / 2;
+            serverGroup.add(srvRing);
+
+            serverGroup.position.set(-6.5, 0, 0);
+            fwScene.add(serverGroup);
+
+            // أحداث الماوس واللمس لتدوير الكاميرا
+            const dom = fwRenderer.domElement;
+            dom.addEventListener('mousedown', e => { fwIsDragging = true; fwPrevMouse = { x: e.clientX, y: e.clientY }; });
+            window.addEventListener('mouseup', () => fwIsDragging = false);
+            dom.addEventListener('mousemove', e => {
+                if (!fwIsDragging) return;
+                const dx = e.clientX - fwPrevMouse.x;
+                const dy = e.clientY - fwPrevMouse.y;
+                fwCamAngle.theta -= dx * 0.008;
+                fwCamAngle.phi = Math.max(0.05, Math.min(1.2, fwCamAngle.phi + dy * 0.008));
+                fwPrevMouse = { x: e.clientX, y: e.clientY };
+            });
+
+            dom.addEventListener('touchstart', e => {
+                if (e.touches.length === 1) {
+                    fwIsDragging = true;
+                    fwPrevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, { passive: true });
+            dom.addEventListener('touchend', () => fwIsDragging = false);
+            dom.addEventListener('touchmove', e => {
+                if (!fwIsDragging || e.touches.length !== 1) return;
+                const dx = e.touches[0].clientX - fwPrevMouse.x;
+                const dy = e.touches[0].clientY - fwPrevMouse.y;
+                fwCamAngle.theta -= dx * 0.008;
+                fwCamAngle.phi = Math.max(0.05, Math.min(1.2, fwCamAngle.phi + dy * 0.008));
+                fwPrevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }, { passive: true });
+
+            fwInitialized = true;
+            animateFirewall3D();
+        }
+
+        function resizeFirewall3D() {
+            if (!fwInitialized) return;
+            const container = document.getElementById('fw-canvas-container');
+            if (!container || container.clientWidth === 0) return;
+            fwCamera.aspect = container.clientWidth / container.clientHeight;
+            fwCamera.updateProjectionMatrix();
+            fwRenderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        function toggleFirewallSimulation() {
+            initFirewall3D();
+            fwRunning = !fwRunning;
+            const btn = document.getElementById('fw-start-btn');
+            const icon = document.getElementById('fw-start-icon');
+            const text = document.getElementById('fw-start-text');
+            const badge = document.getElementById('fw-status-badge');
+
+            if (fwRunning) {
+                appState.fwRuns++;
+                localStorage.setItem('alwa_fw_runs', appState.fwRuns);
+                btn.className = 'px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-black text-base shadow-lg transition-all flex items-center gap-2.5';
+                icon.className = 'fa-solid fa-pause';
+                text.textContent = 'إيقاف مؤقت';
+                badge.textContent = 'نشط (يفحص)';
+                badge.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 text-xs font-bold animate-pulse';
+                addFirewallLog('تم تشغيل الجدار الناري وبدء مراقبة المنافذ...', 'system');
+            } else {
+                btn.className = 'px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 font-black text-base shadow-lg transition-all flex items-center gap-2.5';
+                icon.className = 'fa-solid fa-play';
+                text.textContent = 'بدء العملية';
+                badge.textContent = 'متوقف';
+                badge.className = 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 text-xs font-bold';
+            }
+        }
+
+        function setFirewallMode(mode) {
+            fwMode = mode;
+            document.querySelectorAll('.fw-mode-btn').forEach(b => {
+                b.className = 'fw-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700';
+            });
+            document.getElementById(`fw-mode-${mode}`).className = 'fw-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950';
+            addFirewallLog(`تم تغيير وضع المحاكاة إلى: ${mode === 'ddos' ? 'هجوم DDoS مكثف' : mode === 'safe' ? 'حركة آمنة فقط' : 'حركة مختلطة'}`, 'system');
+        }
+
+        function resetFirewallStats() {
+            fwStats = { total: 0, allowed: 0, blocked: 0 };
+            document.getElementById('stat-fw-total').textContent = '0';
+            document.getElementById('stat-fw-allowed').textContent = '0';
+            document.getElementById('stat-fw-blocked').textContent = '0';
+            document.getElementById('fw-logs').innerHTML = '';
+            fwPackets.forEach(p => fwScene.remove(p.mesh));
+            fwPackets = [];
+            showToast('تم تصفير إحصائيات المحاكاة.', 'info');
+        }
+
+        function spawnFirewallPacket() {
+            let isMalicious = false;
+            if (fwMode === 'mixed') isMalicious = Math.random() < 0.45;
+            else if (fwMode === 'ddos') isMalicious = Math.random() < 0.85;
+            else isMalicious = false;
+
+            const geo = isMalicious ? new THREE.OctahedronGeometry(0.28, 0) : new THREE.SphereGeometry(0.22, 12, 12);
+            const mat = new THREE.MeshBasicMaterial({ color: isMalicious ? 0xef4444 : 0x10b981 });
+            const mesh = new THREE.Mesh(geo, mat);
+
+            mesh.position.set(5.8, (Math.random() - 0.5) * 2.6, (Math.random() - 0.5) * 3.4);
+            fwScene.add(mesh);
+
+            const ports = [80, 443, 22, 3389, 445, 21];
+            const port = isMalicious ? [22, 3389, 445, 21][Math.floor(Math.random() * 4)] : [80, 443][Math.floor(Math.random() * 2)];
+            const ip = `${Math.floor(Math.random()*220)+11}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*254)+1}`;
+
+            fwPackets.push({ mesh, isMalicious, port, ip, checked: false });
+        }
+
+        function createExplosion(pos) {
+            for (let i = 0; i < 8; i++) {
+                const pGeo = new THREE.BoxGeometry(0.12, 0.12, 0.12);
+                const pMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+                const pMesh = new THREE.Mesh(pGeo, pMat);
+                pMesh.position.copy(pos);
+                fwScene.add(pMesh);
+                fwExplosions.push({
+                    mesh: pMesh,
+                    vel: new THREE.Vector3((Math.random() - 0.2) * 0.15, (Math.random() - 0.5) * 0.2, (Math.random() - 0.5) * 0.2),
+                    life: 25
+                });
+            }
+        }
+
+        function addFirewallLog(msg, type) {
+            const logsEl = document.getElementById('fw-logs');
+            const div = document.createElement('div');
+            const time = new Date().toLocaleTimeString('en-GB', { hour12: false });
+
+            if (type === 'blocked') {
+                div.className = 'p-2 rounded-lg bg-red-500/10 border border-red-500/30 text-red-300';
+                div.innerHTML = `<span class="text-slate-500">[${time}]</span> <strong class="text-red-400">BLOCKED:</strong> ${msg}`;
+            } else if (type === 'allowed') {
+                div.className = 'p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300';
+                div.innerHTML = `<span class="text-slate-500">[${time}]</span> <strong class="text-emerald-400">ALLOWED:</strong> ${msg}`;
+            } else {
+                div.className = 'p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-300';
+                div.innerHTML = `<span class="text-slate-500">[${time}]</span> ${msg}`;
+            }
+
+            logsEl.prepend(div);
+            if (logsEl.children.length > 35) logsEl.lastChild.remove();
+        }
+
+        function animateFirewall3D() {
+            requestAnimationFrame(animateFirewall3D);
+            if (!fwInitialized) return;
+
+            // تحديث دوران الكاميرا
+            const radius = 14.5;
+            fwCamera.position.x = radius * Math.sin(fwCamAngle.theta) * Math.cos(fwCamAngle.phi);
+            fwCamera.position.y = radius * Math.sin(fwCamAngle.phi) + 1.5;
+            fwCamera.position.z = radius * Math.cos(fwCamAngle.theta) * Math.cos(fwCamAngle.phi);
+            fwCamera.lookAt(0, 0, 0);
+
+            // دوران المجسمات الأساسية
+            if (fwInternetGlobe) fwInternetGlobe.rotation.y += 0.01;
+            if (fwServerCore) fwServerCore.rotation.y -= 0.015;
+
+            if (fwRunning) {
+                fwSpawnTimer++;
+                const spawnRate = fwMode === 'ddos' ? 12 : 28;
+                if (fwSpawnTimer >= spawnRate / appState.simSpeed) {
+                    spawnFirewallPacket();
+                    fwSpawnTimer = 0;
+                }
+
+                const moveSpeed = 0.09 * appState.simSpeed;
+                for (let i = fwPackets.length - 1; i >= 0; i--) {
+                    const pkt = fwPackets[i];
+                    pkt.mesh.position.x -= moveSpeed;
+                    pkt.mesh.rotation.x += 0.05;
+                    pkt.mesh.rotation.y += 0.05;
+
+                    // لحظة الوصول إلى الجدار الناري (x <= 0.3)
+                    if (!pkt.checked && pkt.mesh.position.x <= 0.3) {
+                        pkt.checked = true;
+                        fwStats.total++;
+                        document.getElementById('stat-fw-total').textContent = fwStats.total;
+
+                        if (pkt.isMalicious) {
+                            // صد الهجوم وتدميره!
+                            fwStats.blocked++;
+                            document.getElementById('stat-fw-blocked').textContent = fwStats.blocked;
+                            fwShieldMesh.material.color.setHex(0xef4444);
+                            setTimeout(() => fwShieldMesh.material.color.setHex(0x06b6d4), 150);
+
+                            createExplosion(pkt.mesh.position);
+                            addFirewallLog(`هجوم من ${pkt.ip} على منفذ ${pkt.port}`, 'blocked');
+                            fwScene.remove(pkt.mesh);
+                            fwPackets.splice(i, 1);
+                            continue;
+                        } else {
+                            // السماح بمرور الحزمة الآمنة
+                            fwStats.allowed++;
+                            document.getElementById('stat-fw-allowed').textContent = fwStats.allowed;
+                            addFirewallLog(`حزمة آمنة من ${pkt.ip} (Port ${pkt.port})`, 'allowed');
+                        }
+                    }
+
+                    // الوصول للسيرفر الداخلي
+                    if (pkt.mesh.position.x <= -6.0) {
+                        fwScene.remove(pkt.mesh);
+                        fwPackets.splice(i, 1);
+                    }
+                }
+            }
+
+            // تحديث جزيئات الانفجار
+            for (let i = fwExplosions.length - 1; i >= 0; i--) {
+                const ex = fwExplosions[i];
+                ex.mesh.position.add(ex.vel);
+                ex.mesh.scale.multiplyScalar(0.92);
+                ex.life--;
+                if (ex.life <= 0) {
+                    fwScene.remove(ex.mesh);
+                    fwExplosions.splice(i, 1);
+                }
+            }
+
+            fwRenderer.render(fwScene, fwCamera);
+        }
+
+        // ==========================================
+        // 4. نماذج 3D للمراحل الستة (PICERL Stages)
+        // ==========================================
+        const irStagesData = {
+            1: {
+                title: "1. التحضير (Preparation)",
+                en: "Preparation",
+                badge: "نموذج 3D: المرحلة 1 - التحضير وبناء الدرع",
+                desc: "تجهيز فريق الاستجابة للحوادث (CSIRT)، وضع السياسات الأمنية، تثبيت أدوات المراقبة والجدران النارية، وإجراء نسخ احتياطية دورية وتدريب الموظفين قبل وقوع أي هجوم.",
+                explain3D: "يظهر السيرفر المركزي محاطاً بحلقات حماية زرقاء دوارة وأبراج مراقبة نشطة، مما يمثل جاهزية البنية التحتية قبل حدوث أي اختراق."
+            },
+            2: {
+                title: "2. التحديد والاكتشاف (Identification)",
+                en: "Identification & Detection",
+                badge: "نموذج 3D: المرحلة 2 - رادار المسح واكتشاف الخطر",
+                desc: "رصد الأنشطة غير الطبيعية عبر أنظمة SIEM وIDS، وتحليل التنبيهات لتأكيد ما إذا كان الحدث مجرد خطأ عادي أم حادثاً أمنياً حقيقياً وتحديد نطاق الإصابة.",
+                explain3D: "يقوم شعاع رادار ضوئي بمسح الشبكة ثلاثية الأبعاد ويكتشف عقدة مصابة (باللون الأحمر النابض) تم اختراقها من الخارج."
+            },
+            3: {
+                title: "3. الاحتواء (Containment)",
+                en: "Containment",
+                badge: "نموذج 3D: المرحلة 3 - عزل العقدة المصابة في قفص الحجر",
+                desc: "عزل الأجهزة أو السيرفرات المصابة فوراً عن باقي الشبكة لمنع انتشار البرمجية الخبيثة أو الفدية، مع الحفاظ على الأدلة الرقمية للتحقيق الجنائي.",
+                explain3D: "يُغلق قفص حجر رقمي متوهج حول السيرفر المصاب لفصله تماماً عن السيرفرات السليمة ومنع انتقال العدوى."
+            },
+            4: {
+                title: "4. الاستئصال (Eradication)",
+                en: "Eradication",
+                badge: "نموذج 3D: المرحلة 4 - تنظيف النظام وتدمير الفيروسات",
+                desc: "إزالة الجذور الخبيثة، حذف الملفات الضارة، إغلاق الثغرات الأمنية التي استغلها المهاجم، وتغيير كلمات المرور المخترقة.",
+                explain3D: "تُطلق أشعة ليزر تطهيرية نحو العقدة المعزولة لتفتيت جزيئات الفيروسات الحمراء وتنظيف النظام بالكامل."
+            },
+            5: {
+                title: "5. الاستعادة (Recovery)",
+                en: "Recovery",
+                badge: "نموذج 3D: المرحلة 5 - استرجاع النسخ الاحتياطية والتشغيل",
+                desc: "إعادة الأنظمة النظيفة للعمل تدريجياً في بيئة الإنتاج، استعادة البيانات من النسخ الاحتياطية السليمة، ومراقبتها للتأكد من استقرارها.",
+                explain3D: "تتدفق حزم البيانات الخضراء النقية من خادم النسخ الاحتياطي لتعيد بناء السيرفر وتحوله إلى اللون الأخضر الآمن."
+            },
+            6: {
+                title: "6. الدروس المستفادة (Lessons Learned)",
+                en: "Lessons Learned",
+                badge: "نموذج 3D: المرحلة 6 - التقرير الشامل وتطوير الدفاعات",
+                desc: "عقد اجتماع بعد الحادث لتوثيق ما حدث، تحليل نقاط الضعف، وتحديث خطط الدفاع والجدران النارية لمنع تكرار نفس الهجوم مستقبلاً.",
+                explain3D: "يرتفع هولوغرام تحليلي ذهبي فوق الشبكة المحصنة بدرع مزدوج يرمز إلى اكتساب الخبرة وتقوية المنظومة بالكامل."
+            }
+        };
+
+        let irScene, irCamera, irRenderer, irInitialized = false;
+        let currentIRStage = 1;
+        let irAutoInterval = null;
+        let irStageGroup = null;
+        let irCamAngle = { theta: 0.4, phi: 0.35 };
+        let irIsDragging = false, irPrevMouse = { x: 0, y: 0 };
+
+        function initIR3D() {
+            if (irInitialized || typeof THREE === 'undefined') return;
+            const container = document.getElementById('ir-canvas-container');
+            if (!container) return;
+
+            irScene = new THREE.Scene();
+            irCamera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            irCamera.position.set(0, 4, 11);
+
+            irRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            irRenderer.setSize(container.clientWidth, container.clientHeight);
+            irRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(irRenderer.domElement);
+
+            const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+            irScene.add(ambient);
+            const dirLight = new THREE.DirectionalLight(0x22d3ee, 1.2);
+            dirLight.position.set(5, 10, 7);
+            irScene.add(dirLight);
+
+            const grid = new THREE.GridHelper(16, 16, 0x06b6d4, 0x1e293b);
+            grid.position.y = -2;
+            irScene.add(grid);
+
+            irStageGroup = new THREE.Group();
+            irScene.add(irStageGroup);
+
+            // أحداث التدوير
+            const dom = irRenderer.domElement;
+            dom.addEventListener('mousedown', e => { irIsDragging = true; irPrevMouse = { x: e.clientX, y: e.clientY }; });
+            window.addEventListener('mouseup', () => irIsDragging = false);
+            dom.addEventListener('mousemove', e => {
+                if (!irIsDragging) return;
+                irCamAngle.theta -= (e.clientX - irPrevMouse.x) * 0.008;
+                irCamAngle.phi = Math.max(0.05, Math.min(1.2, irCamAngle.phi + (e.clientY - irPrevMouse.y) * 0.008));
+                irPrevMouse = { x: e.clientX, y: e.clientY };
+            });
+
+            dom.addEventListener('touchstart', e => {
+                if (e.touches.length === 1) {
+                    irIsDragging = true;
+                    irPrevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, { passive: true });
+            dom.addEventListener('touchend', () => irIsDragging = false);
+            dom.addEventListener('touchmove', e => {
+                if (!irIsDragging || e.touches.length !== 1) return;
+                irCamAngle.theta -= (e.touches[0].clientX - irPrevMouse.x) * 0.008;
+                irCamAngle.phi = Math.max(0.05, Math.min(1.2, irCamAngle.phi + (e.touches[0].clientY - irPrevMouse.y) * 0.008));
+                irPrevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }, { passive: true });
+
+            irInitialized = true;
+            buildIRStageModel(1);
+            animateIR3D();
+        }
+
+        function resizeIR3D() {
+            if (!irInitialized) return;
+            const container = document.getElementById('ir-canvas-container');
+            if (!container || container.clientWidth === 0) return;
+            irCamera.aspect = container.clientWidth / container.clientHeight;
+            irCamera.updateProjectionMatrix();
+            irRenderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        function buildIRStageModel(stage) {
+            if (!irStageGroup) return;
+            // تنظيف المجسمات السابقة
+            while (irStageGroup.children.length > 0) {
+                irStageGroup.remove(irStageGroup.children[0]);
+            }
+
+            // السيرفر الأساسي في المنتصف
+            const coreGeo = new THREE.CylinderGeometry(1.1, 1.1, 2.4, 16);
+            let coreColor = 0x06b6d4;
+            if (stage === 2 || stage === 3) coreColor = 0xef4444; // مصاب
+            if (stage === 4) coreColor = 0xf59e0b; // قيد التنظيف
+            if (stage === 5 || stage === 6) coreColor = 0x10b981; // سليم ومطور
+
+            const coreMat = new THREE.MeshPhongMaterial({ color: coreColor, emissive: coreColor, emissiveIntensity: 0.3 });
+            const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+            coreMesh.name = 'core';
+            irStageGroup.add(coreMesh);
+
+            if (stage === 1) {
+                // المرحلة 1: حلقات درع التحضير وأبراج حماية
+                const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.08, 16, 48), new THREE.MeshBasicMaterial({ color: 0x06b6d4 }));
+                ring1.rotation.x = Math.PI / 2;
+                ring1.name = 'spin1';
+                irStageGroup.add(ring1);
+
+                for (let i = 0; i < 4; i++) {
+                    const angle = (i * Math.PI) / 2;
+                    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.6, 0.4), new THREE.MeshPhongMaterial({ color: 0x3b82f6 }));
+                    pillar.position.set(Math.cos(angle) * 2.8, -0.4, Math.sin(angle) * 2.8);
+                    irStageGroup.add(pillar);
+                }
+            } else if (stage === 2) {
+                // المرحلة 2: شعاع رادار المسح واكتشاف العقدة المصابة
+                const radarGeo = new THREE.ConeGeometry(2.6, 3.2, 32, 1, true);
+                const radarMat = new THREE.MeshBasicMaterial({ color: 0xef4444, wireframe: true, transparent: true, opacity: 0.6 });
+                const radar = new THREE.Mesh(radarGeo, radarMat);
+                radar.position.y = 0.5;
+                radar.name = 'spin1';
+                irStageGroup.add(radar);
+            } else if (stage === 3) {
+                // المرحلة 3: قفص الاحتواء (Containment Cage)
+                const cageGeo = new THREE.BoxGeometry(3.2, 3.2, 3.2);
+                const cageMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, wireframe: true });
+                const cage = new THREE.Mesh(cageGeo, cageMat);
+                cage.name = 'pulseCage';
+                irStageGroup.add(cage);
+
+                // سيرفر سليم معزول خارج القفص
+                const safeNode = new THREE.Mesh(new THREE.SphereGeometry(0.65, 16, 16), new THREE.MeshPhongMaterial({ color: 0x10b981 }));
+                safeNode.position.set(4.2, 0, 0);
+                irStageGroup.add(safeNode);
+            } else if (stage === 4) {
+                // المرحلة 4: أشعة ليزر الاستئصال وتفتيت الفيروسات
+                for (let i = 0; i < 6; i++) {
+                    const angle = (i * Math.PI) / 3;
+                    const laser = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.5, 8), new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
+                    laser.position.set(Math.cos(angle) * 1.8, 0.4, Math.sin(angle) * 1.8);
+                    laser.rotation.z = Math.cos(angle) * 0.6;
+                    laser.rotation.x = -Math.sin(angle) * 0.6;
+                    irStageGroup.add(laser);
+                }
+                const virusGroup = new THREE.Group();
+                virusGroup.name = 'spin1';
+                for (let j = 0; j < 8; j++) {
+                    const v = new THREE.Mesh(new THREE.OctahedronGeometry(0.25), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+                    v.position.set((Math.random()-0.5)*3, (Math.random()-0.5)*2.5, (Math.random()-0.5)*3);
+                    virusGroup.add(v);
+                }
+                irStageGroup.add(virusGroup);
+            } else if (stage === 5) {
+                // المرحلة 5: خادم النسخ الاحتياطي يضخ البيانات الخضراء
+                const backupSrv = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.0, 1.3), new THREE.MeshPhongMaterial({ color: 0x06b6d4 }));
+                backupSrv.position.set(-4.0, 0, 0);
+                irStageGroup.add(backupSrv);
+
+                const streamGroup = new THREE.Group();
+                streamGroup.name = 'stream';
+                for (let i = 0; i < 6; i++) {
+                    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.18), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+                    dot.position.set(-3.2 + i * 0.55, 0.2, 0);
+                    streamGroup.add(dot);
+                }
+                irStageGroup.add(streamGroup);
+            } else if (stage === 6) {
+                // المرحلة 6: الدرع المزدوج وهولوغرام الدروس المستفادة
+                const shieldDome = new THREE.Mesh(new THREE.SphereGeometry(2.5, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x10b981, wireframe: true, transparent: true, opacity: 0.45 }));
+                shieldDome.position.y = -1.2;
+                shieldDome.name = 'spin1';
+                irStageGroup.add(shieldDome);
+
+                const trophy = new THREE.Mesh(new THREE.OctahedronGeometry(0.7, 0), new THREE.MeshPhongMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.5 }));
+                trophy.position.y = 2.3;
+                trophy.name = 'floatTrophy';
+                irStageGroup.add(trophy);
+            }
+        }
+
+        function selectIRStage(stageNum) {
+            currentIRStage = stageNum;
+            const data = irStagesData[stageNum];
+
+            // تحديث التبويبات
+            for (let i = 1; i <= 6; i++) {
+                const tab = document.getElementById(`stage-tab-${i}`);
+                if (i === stageNum) {
+                    tab.className = 'ir-tab p-3 rounded-2xl border text-right transition-all bg-cyan-500/20 border-cyan-400 text-white shadow-md';
+                    tab.querySelector('div:first-child').className = 'text-xs font-bold text-cyan-400';
+                } else {
+                    tab.className = 'ir-tab p-3 rounded-2xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-600 text-right transition-all';
+                    tab.querySelector('div:first-child').className = 'text-xs font-bold text-slate-400';
+                }
+            }
+
+            // تحديث النصوص
+            document.getElementById('ir-3d-badge').textContent = data.badge;
+            document.getElementById('ir-step-number').textContent = `المرحلة ${stageNum} من 6`;
+            document.getElementById('ir-step-en').textContent = data.en;
+            document.getElementById('ir-step-title').textContent = data.title;
+            document.getElementById('ir-step-desc').textContent = data.desc;
+            document.getElementById('ir-step-3d-explain').textContent = data.explain3D;
+
+            // بناء النموذج 3D الخاص بهذه المرحلة
+            initIR3D();
+            buildIRStageModel(stageNum);
+        }
+
+        function nextIRStage() {
+            const next = currentIRStage < 6 ? currentIRStage + 1 : 1;
+            selectIRStage(next);
+        }
+
+        function prevIRStage() {
+            const prev = currentIRStage > 1 ? currentIRStage - 1 : 6;
+            selectIRStage(prev);
+        }
+
+        function startIncidentAutoSequence() {
+            const btn = document.getElementById('ir-auto-btn');
+            const icon = document.getElementById('ir-auto-icon');
+            const text = document.getElementById('ir-auto-text');
+
+            if (irAutoInterval) {
+                clearInterval(irAutoInterval);
+                irAutoInterval = null;
+                icon.className = 'fa-solid fa-play';
+                text.textContent = 'بدء العملية (تشغيل المراحل الـ 6 تلقائياً)';
+                showToast('تم إيقاف العرض التلقائي للمراحل.', 'info');
+                return;
+            }
+
+            appState.irRuns++;
+            localStorage.setItem('alwa_ir_runs', appState.irRuns);
+            selectIRStage(1);
+            icon.className = 'fa-solid fa-stop';
+            text.textContent = 'إيقاف العرض التلقائي';
+            showToast('بدأت دورة الاستجابة للحوادث (المراحل الستة)...', 'success');
+
+            irAutoInterval = setInterval(() => {
+                if (currentIRStage < 6) {
+                    selectIRStage(currentIRStage + 1);
+                } else {
+                    clearInterval(irAutoInterval);
+                    irAutoInterval = null;
+                    icon.className = 'fa-solid fa-play';
+                    text.textContent = 'بدء العملية (تشغيل المراحل الـ 6 تلقائياً)';
+                    showToast('اكتملت المراحل الستة بنجاح!', 'success');
+                }
+            }, 3500);
+        }
+
+        function animateIR3D() {
+            requestAnimationFrame(animateIR3D);
+            if (!irInitialized) return;
+
+            const radius = 11.5;
+            irCamera.position.x = radius * Math.sin(irCamAngle.theta) * Math.cos(irCamAngle.phi);
+            irCamera.position.y = radius * Math.sin(irCamAngle.phi) + 1.2;
+            irCamera.position.z = radius * Math.cos(irCamAngle.theta) * Math.cos(irCamAngle.phi);
+            irCamera.lookAt(0, 0, 0);
+
+            if (irStageGroup) {
+                irStageGroup.children.forEach(child => {
+                    if (child.name === 'core') child.rotation.y += 0.01;
+                    if (child.name === 'spin1') child.rotation.y += 0.025;
+                    if (child.name === 'floatTrophy') {
+                        child.rotation.y += 0.03;
+                        child.position.y = 2.3 + Math.sin(Date.now() * 0.004) * 0.2;
+                    }
+                    if (child.name === 'stream') {
+                        child.children.forEach(dot => {
+                            dot.position.x += 0.04;
+                            if (dot.position.x > -0.6) dot.position.x = -3.3;
+                        });
+                    }
+                });
+            }
+
+            irRenderer.render(irScene, irCamera);
+        }
+
+        // ==========================================
+        // 5. التهيئة عند تحميل الصفحة
+        // ==========================================
+        window.addEventListener('resize', () => {
+            resizeFirewall3D();
+            resizeIR3D();
+        });
+
+        window.onload = function() {
+            applyAnnouncementBanner();
+            renderCustomLessonsOnHome();
+            updateAdminUI();
+        };
+    </script>
+</body>
+</html>
